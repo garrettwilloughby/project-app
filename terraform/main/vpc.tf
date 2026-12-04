@@ -67,3 +67,4 @@ resource "aws_vpc_security_group_ingress_rule" "aurora_from_lambda" {
 }
 
 
+
