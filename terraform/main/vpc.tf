@@ -37,3 +37,33 @@ resource "aws_route_table_association" "private" {
   subnet_id      = aws_subnet.private[count.index].id
   route_table_id = aws_route_table.private.id
 }
+
+resource "aws_security_group" "lambda" {
+  name        = "${local.name}-lambda"
+  description = "Allow Lambda to access the aurora cluster"
+  vpc_id      = aws_vpc.main.id
+}
+
+resource "aws_vpc_security_group_egress_rule" "lambda_to_aurora" {
+  security_group_id            = aws_security_group.lambda.id
+  referenced_security_group_id = aws_security_group.aurora.id
+  from_port                    = 5432
+  to_port                      = 5432
+  ip_protocol                  = "tcp"
+}
+
+resource "aws_security_group" "aurora" {
+  name        = "${local.name}-aurora"
+  description = "Allow traffic from Lambda to the aurora cluster"
+  vpc_id      = aws_vpc.main.id
+}
+
+resource "aws_vpc_security_group_ingress_rule" "aurora_from_lambda" {
+  security_group_id            = aws_security_group.aurora.id
+  referenced_security_group_id = aws_security_group.lambda.id
+  from_port                    = 5432
+  to_port                      = 5432
+  ip_protocol                  = "tcp"
+}
+
+

@@ -1,9 +1,9 @@
 # terraform
 
-| Folder       | What                                                                                                               | State                                                   |
-| ------------ | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
-| `bootstrap/` | Account-wide, run once: the S3 bucket that stores state for `main/`, and the account's budget alerts               | Local file (gitignored)                                 |
-| `main/`      | Everything per environment: VPC, RDS, Lambda, API Gateway, Cognito, S3 + CloudFront. Names end in `-dev` / `-prod` | The bootstrap bucket, at `main/<env>/terraform.tfstate` |
+| Folder       | What                                                                                                                                | State                                                   |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `bootstrap/` | Account-wide, run once: the S3 bucket that stores state for `main/`, and the account's budget alerts                                | Local file (gitignored)                                 |
+| `main/`      | Everything per environment: VPC, Aurora Serverless v2, Lambda, API Gateway, Cognito, S3 + CloudFront. Names end in `-dev` / `-prod` | The bootstrap bucket, at `main/<env>/terraform.tfstate` |
 
 ## First-time setup
 
