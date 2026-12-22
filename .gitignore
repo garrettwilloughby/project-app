@@ -13,16 +13,6 @@ expo-env.d.ts
 ios/
 android/
 
-# Terraform
-.terraform/
-*.tfstate
-*.tfstate.*
-*.tfvars
-!example.tfvars
-!dev.tfvars
-!prod.tfvars
-backend-*.hcl
-
 # Claude
 .claude/
 # Claude Code: local only, never committed

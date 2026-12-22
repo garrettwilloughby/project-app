@@ -13,8 +13,6 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
         {/* The tabs draw their own headers, so hide the Stack's header to avoid two. */}
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="settings" options={{ title: 'Settings' }} />
-        <Stack.Screen name="health" options={{ title: 'API health' }} />
       </Stack>
     </ThemeProvider>
   );

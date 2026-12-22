@@ -1,15 +1,6 @@
-import { router } from 'expo-router';
-import { Button } from '@/components/Button';
-import { Screen } from '@/components/Screen';
-import { ThemedText } from '@/components/ThemedText';
+import { PlaceholderScreen } from '@/components/PlaceholderScreen';
 
-// Opened from the gear icon in the Trees header. It sits outside (tabs), so the bottom nav is hidden here.
+// "Export my data" lands here in block 16.
 export function SettingsScreen() {
-  return (
-    <Screen centered>
-      <ThemedText variant="title">Settings</ThemedText>
-      <ThemedText variant="muted">Coming soon.</ThemedText>
-      <Button title="API health" variant="secondary" onPress={() => router.push('/health')} />
-    </Screen>
-  );
+  return <PlaceholderScreen title="Settings" />;
 }
