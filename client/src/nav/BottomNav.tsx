@@ -4,19 +4,23 @@ import Svg, { Path } from 'react-native-svg';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
+  withDelay,
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import type { LucideIcon } from 'lucide-react-native';
+import type { ComponentType } from 'react';
 import { bottomNav as size, type Colors, useAppTheme } from '@/lib/theme';
 import { notchedBarPath } from './bottomNavPath';
 
+/** Any icon component that takes a size and color: Lucide icons, or our own like CaptureIcon. */
+type NavIcon = ComponentType<{ size?: number; color?: string }>;
+
 type Props = BottomTabBarProps & {
   /** Icon for each tab, keyed by route name (e.g. { index: Sprout }). */
-  icons: Record<string, LucideIcon>;
+  icons: Record<string, NavIcon>;
   /** Route name of the raised center button. */
   centerRoute: string;
 };
@@ -36,7 +40,7 @@ function useBottomGap() {
  * to keep its last item from hiding behind the bar. <Screen bottomNav> does this for you.
  */
 export function useBottomNavHeight() {
-  return useBottomGap() + size.barHeight + circleRadius;
+  return useBottomGap() + size.barHeight + circleRadius - size.circleSink;
 }
 
 /** True while the on-screen keyboard is open. Only tracked on Android, where the bar would otherwise ride up on top of the keyboard. */
@@ -94,7 +98,41 @@ export function BottomNav({
       barWidth === 0 ? dotX : withSpring(dotX, { damping: 18, stiffness: 260, mass: 0.6 }),
     );
   }, [dotX, barWidth, dotTranslate]);
-  const dotStyle = useAnimatedStyle(() => ({ transform: [{ translateX: dotTranslate.get() }] }));
+
+  // Two dots, so neither is ever seen crossing the gap around the Capture button:
+  // 1. The sliding dot stays at icon height and fades out as it nears the notch (fully invisible
+  //    well before it could overlap the gap), then fades back in on the far side.
+  // 2. A fixed dot under the Capture button fades in when Capture is selected.
+  const dotRadius = size.dotSize / 2;
+  // Distance from the middle where the sliding dot would start to touch the gap: Pythagoras on the
+  // notch circle (button + gap + dot) at the dot's height.
+  const notchReach = circleRadius + size.notchGap + dotRadius;
+  const rise = size.sideDotTop + dotRadius - size.circleSink;
+  const hiddenWithin = Math.sqrt(Math.max(0, notchReach * notchReach - rise * rise)) + 4;
+  const visibleBeyond = hiddenWithin + 16; // fades over this 16px stretch
+  const dotStyle = useAnimatedStyle(() => {
+    const fromCenter = Math.abs(dotTranslate.get() + dotRadius - barWidth / 2);
+    const t = Math.min(
+      1,
+      Math.max(0, (fromCenter - hiddenWithin) / (visibleBeyond - hiddenWithin)),
+    );
+    return {
+      opacity: t * t * (3 - 2 * t), // "smoothstep": eases in and out instead of a linear fade
+      transform: [{ translateX: dotTranslate.get() }, { translateY: size.sideDotTop }],
+    };
+  });
+
+  const centerFocused = state.routes[state.index]?.name === centerRoute;
+  const centerDotOpacity = useSharedValue(centerFocused ? 1 : 0);
+  useEffect(() => {
+    // Fade in a moment after the sliding dot has vanished into the notch; fade out right away.
+    centerDotOpacity.set(
+      centerFocused
+        ? withDelay(80, withTiming(1, { duration: 160 }))
+        : withTiming(0, { duration: 100 }),
+    );
+  }, [centerFocused, centerDotOpacity]);
+  const centerDotStyle = useAnimatedStyle(() => ({ opacity: centerDotOpacity.get() }));
 
   // Hooks above must always run, so the early return comes after them.
   if (keyboardOpen) return null;
@@ -126,6 +164,8 @@ export function BottomNav({
                 radius: size.radius,
                 circleRadius,
                 gap: size.notchGap,
+                sink: size.circleSink,
+                shoulder: size.notchShoulder,
               })}
               fill={colors.navBar}
             />
@@ -174,13 +214,23 @@ export function BottomNav({
         {barWidth > 0 && (
           <Animated.View style={[styles.dot, { backgroundColor: colors.accent }, dotStyle]} />
         )}
+        {barWidth > 0 && (
+          <Animated.View
+            style={[
+              styles.dot,
+              styles.centerDot,
+              { backgroundColor: colors.accent, left: barWidth / 2 - size.dotSize / 2 },
+              centerDotStyle,
+            ]}
+          />
+        )}
       </View>
     </View>
   );
 }
 
 type SideTabProps = {
-  Icon: LucideIcon;
+  Icon: NavIcon;
   label: string;
   focused: boolean;
   colors: Colors;
@@ -232,8 +282,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: size.hitSize,
     alignItems: 'center',
-    // Icons sit in the upper part of the bar, leaving room for the dot underneath.
-    paddingTop: size.dotTop - size.iconSize - 6,
+    paddingTop: size.iconTop,
   },
   centerSlot: { flex: 1, alignItems: 'center' },
   iconBox: { width: size.iconSize, height: size.iconSize },
@@ -241,15 +290,16 @@ const styles = StyleSheet.create({
     width: size.circleSize,
     height: size.circleSize,
     borderRadius: circleRadius,
-    // Pull the circle up so its middle sits on the bar's top edge (half above, half inside the notch).
-    marginTop: -circleRadius,
+    // Pull the circle up so its middle sits just below the bar's top edge, seated in the notch.
+    marginTop: size.circleSink - circleRadius,
     alignItems: 'center',
     justifyContent: 'center',
   },
   pressed: { opacity: 0.7 },
+  centerDot: { top: size.centerDotTop },
   dot: {
     position: 'absolute',
-    top: size.dotTop,
+    top: 0, // the real height comes from translateY, so it can animate
     left: 0,
     width: size.dotSize,
     height: size.dotSize,

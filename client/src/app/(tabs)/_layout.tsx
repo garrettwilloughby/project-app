@@ -1,13 +1,14 @@
 import { Tabs } from 'expo-router/js-tabs';
-import { BookOpen, Flower2, ListTodo, Sprout, Users } from 'lucide-react-native';
+import { BookOpen, ListTodo, Sprout, Users } from 'lucide-react-native';
 import { BottomNav } from '@/nav/BottomNav';
+import { CaptureIcon } from '@/nav/CaptureIcon';
 import { SettingsButton } from '@/nav/SettingsButton';
 
-// Icon per tab, keyed by route (file) name. Lucide has no lotus icon, so Capture uses Flower2.
+// Icon per tab, keyed by route (file) name. Capture uses our own flower-head icon (nav/CaptureIcon).
 const icons = {
   feed: Users,
   index: Sprout,
-  capture: Flower2,
+  capture: CaptureIcon,
   reminders: ListTodo,
   journal: BookOpen,
 };
