@@ -1,32 +1,37 @@
+# Bonsai
+
+A tree journal for bonsai keepers: your trees, photos, journal entries and care reminders.
+
+V1 runs entirely on the phone, with no server and no account. A Cloudflare backend (accounts, sync, and a community feed) comes later.
+
 ## Layout
 
-| Path             | What                                                                                                               |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `client/`        | React Native + Expo Router, TypeScript                                                                             |
-| `api/`           | Express, TypeScript. `app.ts` is the app, `server.ts` runs it locally (a Lambda adapter wraps `app.ts` in block 2) |
-| `shared/`        | zod schemas used by both the API and the app                                                                       |
-| `sql/changelog/` | Liquibase changesets. One file per change; never edit one that has run                                             |
-| `terraform/`     | Terraform (block 2)                                                                                                |
+| Path                      | What                                                                 |
+| ------------------------- | -------------------------------------------------------------------- |
+| `client/`                 | React Native + Expo Router, TypeScript                               |
+| `client/src/app/`         | Routes only; each file points to a screen in `features/`             |
+| `client/src/features/`    | One folder per feature: trees, capture, journal, reminders, settings |
+| `client/src/components/`  | Reusable components                                                  |
+| `client/src/nav/`         | The custom floating bottom nav                                       |
+| `client/src/lib/theme.ts` | Colors (light and dark), spacing and sizes                           |
+| `shared/`                 | zod schemas, used for forms now and the API later                    |
 
 ## Local dev
 
-Prereqs: Node 22+, Docker, Expo Go on your phone.
+Prereqs: Node 22+, Expo Go on your phone.
 
 ```sh
 npm install
-cp .env.example .env     # local-only credentials
-npm run db:up            # Postgres in Docker
-npm run db:migrate       # Liquibase update
-npm run dev:api          # http://localhost:3000/health
-npm run dev:app          # scan the QR code with your phone
+npm run dev:app          # scan the QR code with your phone, or press w for the browser
 ```
-
-iPhone and Mac need to be on the same Wi-Fi. The app finds the API at the same IP Metro is served from; set `EXPO_PUBLIC_API_URL` to override.
 
 ## Checks
 
 ```sh
 npm run typecheck
 npm run lint
-npm test
 ```
+
+## Why we moved off AWS
+
+The first version of the backend was built on AWS with Terraform. That work is preserved under the git tag `aws-archive`. The full write-up comes with V1 (Feb 2027).
