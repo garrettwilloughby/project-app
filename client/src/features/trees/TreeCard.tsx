@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/ThemedText';
+import type { Tree } from '@starter/db';
 import { fontSize, radius, spacing, useAppTheme } from '@/lib/theme';
-import type { Tree } from './fakeTrees';
 import { TreePicture } from './TreePicture';
 
 /** Card view: square picture, then the name, then the species in italics. */
@@ -9,14 +9,16 @@ export function TreeGridCard({ tree }: { tree: Tree }) {
   const { colors } = useAppTheme();
   return (
     <View style={[styles.card, styles.gridCard, { backgroundColor: colors.surface }]}>
-      <TreePicture picture={tree.picture} />
+      <TreePicture treeId={tree.id} />
       <View style={styles.gridText}>
         <ThemedText style={styles.name} numberOfLines={2}>
           {tree.name}
         </ThemedText>
-        <ThemedText variant="muted" style={styles.species} numberOfLines={2}>
-          {tree.species}
-        </ThemedText>
+        {tree.species && (
+          <ThemedText variant="muted" style={styles.species} numberOfLines={2}>
+            {tree.species}
+          </ThemedText>
+        )}
       </View>
     </View>
   );
@@ -28,23 +30,25 @@ export function TreeListCard({ tree }: { tree: Tree }) {
   return (
     <View style={[styles.card, styles.listCard, { backgroundColor: colors.surface }]}>
       <View style={styles.listPicture}>
-        <TreePicture picture={tree.picture} />
+        <TreePicture treeId={tree.id} />
       </View>
       <View style={styles.listText}>
         <ThemedText style={styles.name} numberOfLines={2}>
           {tree.name}
         </ThemedText>
-        <ThemedText variant="muted" style={styles.species} numberOfLines={2}>
-          {tree.species}
-        </ThemedText>
-        <ThemedText style={styles.description} numberOfLines={2}>
-          {tree.description}
-        </ThemedText>
-        {/* Two separate texts in a wrapping row: side by side if they fit, stacked if not. */}
-        <View style={styles.details}>
-          <ThemedText variant="muted">{tree.ageYears} years old</ThemedText>
-          <ThemedText variant="muted">Watered: {tree.lastWatered}</ThemedText>
-        </View>
+        {tree.species && (
+          <ThemedText variant="muted" style={styles.species} numberOfLines={2}>
+            {tree.species}
+          </ThemedText>
+        )}
+        {tree.notes && (
+          <ThemedText style={styles.description} numberOfLines={2}>
+            {tree.notes}
+          </ThemedText>
+        )}
+        {tree.birthYear !== null && (
+          <ThemedText variant="muted">Growing since {tree.birthYear}</ThemedText>
+        )}
       </View>
     </View>
   );
@@ -68,7 +72,6 @@ const styles = StyleSheet.create({
   },
   // flex: 1 makes the text take the remaining width, so long text wraps instead of overflowing.
   listText: { flex: 1, gap: spacing.xs, paddingRight: spacing.sm },
-  details: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.md },
   name: { fontWeight: '600' },
   species: { fontStyle: 'italic' },
   description: { fontSize: fontSize.sm },

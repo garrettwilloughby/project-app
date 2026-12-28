@@ -1,5 +1,6 @@
 import { Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { DatabaseProvider } from '@/db/DatabaseProvider';
 import { navigationTheme, useAppTheme } from '@/lib/theme';
 
 export default function RootLayout() {
@@ -9,11 +10,13 @@ export default function RootLayout() {
     <ThemeProvider value={navigationTheme(isDark)}>
       {/* style="auto" makes the clock/battery icons dark on light screens and light on dark. */}
       <StatusBar style="auto" />
-      {/* 'minimal' = back arrow only; otherwise iOS labels it with the previous route's name, "(tabs)". */}
-      <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
-        {/* The tabs draw their own headers, so hide the Stack's header to avoid two. */}
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      </Stack>
+      <DatabaseProvider>
+        {/* 'minimal' = back arrow only; otherwise iOS labels it with the previous route's name, "(tabs)". */}
+        <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
+          {/* The tabs draw their own headers, so hide the Stack's header to avoid two. */}
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        </Stack>
+      </DatabaseProvider>
     </ThemeProvider>
   );
 }

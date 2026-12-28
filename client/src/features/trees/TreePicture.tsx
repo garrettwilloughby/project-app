@@ -1,6 +1,5 @@
 import { StyleSheet, View } from 'react-native';
 import Svg, { Ellipse, Path } from 'react-native-svg';
-import type { Tree } from './fakeTrees';
 
 // Each foliage clump is [center x, center y, x radius, y radius] on a 100x100 canvas.
 const drawings = {
@@ -30,8 +29,20 @@ const drawings = {
   },
 };
 
-/** A square picture that fills its parent's width. A drawing for now; swap in <Image> when trees have photos. */
-export function TreePicture({ picture }: { picture: Tree['picture'] }) {
+const looks = [
+  { shape: 'pads', foliage: '#3F7D5A', background: '#E3EEE6' },
+  { shape: 'round', foliage: '#C4553B', background: '#F8E8E1' },
+  { shape: 'cascade', foliage: '#2F6650', background: '#E1EBEE' },
+  { shape: 'round', foliage: '#7BA05B', background: '#EEF2DF' },
+] as const;
+
+/**
+ * A square picture that fills its parent's width. A drawing for now; swap in <Image> when trees have
+ * photos. The look is picked from the id, so each tree keeps the same drawing without storing it.
+ */
+export function TreePicture({ treeId }: { treeId: string }) {
+  const charSum = [...treeId].reduce((sum, char) => sum + char.charCodeAt(0), 0);
+  const picture = looks[charSum % looks.length];
   const { trunk, foliage } = drawings[picture.shape];
   return (
     <View style={[styles.square, { backgroundColor: picture.background }]}>
