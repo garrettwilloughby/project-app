@@ -5,7 +5,10 @@ import { db } from '@/lib/database/client';
 import { type Tree, trees } from '@starter/db';
 
 // The fields a person fills in. The id, timestamps and deleted_at are handled for them.
-type TreeFields = Omit<typeof trees.$inferInsert, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>;
+export type TreeFields = Omit<
+  typeof trees.$inferInsert,
+  'id' | 'createdAt' | 'updatedAt' | 'deletedAt'
+>;
 
 /** All trees that aren't deleted, by name (ignoring case; id breaks ties). Re-renders the screen whenever the table changes. */
 export function useTrees() {

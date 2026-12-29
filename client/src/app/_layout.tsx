@@ -15,6 +15,7 @@ export default function RootLayout() {
         <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
           {/* The tabs draw their own headers, so hide the Stack's header to avoid two. */}
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="trees/add" options={{ title: 'Add a tree' }} />
         </Stack>
       </DatabaseProvider>
     </ThemeProvider>

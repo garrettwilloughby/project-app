@@ -1,5 +1,6 @@
+import { useHeaderHeight } from 'expo-router/react-navigation';
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 // react-native's own SafeAreaView is deprecated (iOS-only); this one works on iOS, Android and web.
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { spacing, useAppTheme } from '@/lib/theme';
@@ -22,6 +23,8 @@ type Props = {
    * so nothing ends up hidden behind it.
    */
   bottomNav?: boolean;
+  /** For forms: shrinks the screen when the keyboard opens. Use with `scroll`, inside a navigator. */
+  keyboardAvoiding?: boolean;
   style?: ViewStyle;
 };
 
@@ -32,6 +35,7 @@ export function Screen({
   centered,
   scroll,
   bottomNav,
+  keyboardAvoiding,
   style,
 }: Props) {
   const { colors } = useAppTheme();
@@ -44,15 +48,38 @@ export function Screen({
     ...(style ? [style] : []),
   ];
 
+  const body = scroll ? (
+    // flexGrow (not flex) lets short content still center, while long content can scroll.
+    // "handled" lets a button work on the first tap; otherwise that tap only closes the keyboard.
+    <ScrollView
+      contentContainerStyle={[styles.grow, ...content]}
+      keyboardShouldPersistTaps="handled"
+    >
+      {children}
+    </ScrollView>
+  ) : (
+    <View style={[styles.fill, ...content]}>{children}</View>
+  );
+
   return (
     <SafeAreaView edges={edges} style={[styles.fill, { backgroundColor: colors.background }]}>
-      {scroll ? (
-        // flexGrow (not flex) lets short content still center, while long content can scroll.
-        <ScrollView contentContainerStyle={[styles.grow, ...content]}>{children}</ScrollView>
-      ) : (
-        <View style={[styles.fill, ...content]}>{children}</View>
-      )}
+      {keyboardAvoiding ? <KeyboardSpace>{body}</KeyboardSpace> : body}
     </SafeAreaView>
+  );
+}
+
+// Separate from Screen because useHeaderHeight fails outside a navigator, where DatabaseProvider
+// shows its error screen.
+function KeyboardSpace({ children }: { children: ReactNode }) {
+  return (
+    <KeyboardAvoidingView
+      behavior="padding"
+      // The header pushes this view down, so its height has to be counted too.
+      keyboardVerticalOffset={useHeaderHeight()}
+      style={styles.fill}
+    >
+      {children}
+    </KeyboardAvoidingView>
   );
 }
 

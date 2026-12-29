@@ -1,11 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { Screen } from '@/components/Screen';
 import { ThemedText } from '@/components/ThemedText';
 import { spacing } from '@/lib/theme';
 import { useBottomNavHeight } from '@/nav/BottomNav';
 import { TreeGridCard, TreeListCard } from './TreeCard';
-import { seedTrees } from './seedTrees';
 import { useTrees } from './treesDb';
 import { type TreesView, ViewToggle } from './ViewToggle';
 
@@ -15,11 +14,6 @@ export function TreesScreen() {
   const navHeight = useBottomNavHeight();
   const isGrid = view === 'grid';
   const { trees, error, loading } = useTrees();
-
-  useEffect(() => {
-    // __DEV__ is false in TestFlight builds, so testers start with an empty list.
-    if (__DEV__) seedTrees().catch(console.error);
-  }, []);
 
   if (loading) return null;
   if (error) {
@@ -55,7 +49,9 @@ export function TreesScreen() {
         // so cards never pass behind it.
         style={{ marginBottom: navHeight }}
         contentContainerStyle={styles.list}
-        ListEmptyComponent={<ThemedText style={styles.empty}>No trees yet.</ThemedText>}
+        ListEmptyComponent={
+          <ThemedText style={styles.empty}>No trees yet. Tap + to add one.</ThemedText>
+        }
       />
     </Screen>
   );

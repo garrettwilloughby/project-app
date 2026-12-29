@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router/js-tabs';
 import { BookOpen, ListTodo, Settings, Sprout } from 'lucide-react-native';
+import { TreeRouter } from '@/features/trees/TreeRouter';
 import { BottomNav } from '@/nav/BottomNav';
 import { CaptureIcon } from '@/nav/CaptureIcon';
 
@@ -18,7 +19,7 @@ const icons = {
 export default function TabLayout() {
   return (
     <Tabs tabBar={(props) => <BottomNav {...props} icons={icons} centerRoute="capture" />}>
-      <Tabs.Screen name="index" options={{ title: 'Trees' }} />
+      <Tabs.Screen name="index" options={{ title: 'Trees', headerRight: () => <TreeRouter /> }} />
       <Tabs.Screen name="journal" options={{ title: 'Journal' }} />
       <Tabs.Screen name="capture" options={{ title: 'Capture' }} />
       <Tabs.Screen name="reminders" options={{ title: 'Reminders' }} />
