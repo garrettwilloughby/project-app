@@ -1,4 +1,4 @@
-import { db } from '@/db/client';
+import { db } from '@/lib/database/client';
 import { trees } from '@starter/db';
 import { createTree } from './treesDb';
 

@@ -1,7 +1,7 @@
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { randomUUID } from 'expo-crypto';
-import { db } from '@/db/client';
+import { db } from '@/lib/database/client';
 import { type Tree, trees } from '@starter/db';
 
 // The fields a person fills in. The id, timestamps and deleted_at are handled for them.

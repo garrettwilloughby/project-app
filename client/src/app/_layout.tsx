@@ -1,6 +1,6 @@
 import { Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { DatabaseProvider } from '@/db/DatabaseProvider';
+import { DatabaseProvider } from '@/lib/database/DatabaseProvider';
 import { navigationTheme, useAppTheme } from '@/lib/theme';
 
 export default function RootLayout() {
