@@ -1,18 +1,10 @@
 import { Check, ChevronDown } from 'lucide-react-native';
 import { useState } from 'react';
-import {
-  FlatList,
-  Keyboard,
-  KeyboardAvoidingView,
-  Modal,
-  Pressable,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { FlatList, Keyboard, KeyboardAvoidingView, Modal, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TextInput } from '@/components/TextInput';
 import { ThemedText } from '@/components/ThemedText';
-import { radius, spacing, useAppTheme } from '@/lib/theme';
+import { useAppTheme } from '@/lib/theme';
 
 type Value = string | number;
 
@@ -55,7 +47,7 @@ export function Select<T extends Value>({
     value === null ? '' : (options.find((o) => o.value === value)?.label ?? String(value));
 
   return (
-    <View style={styles.field}>
+    <View className="gap-1">
       <ThemedText variant="muted">{label}</ThemedText>
       <Pressable
         onPress={() => {
@@ -65,33 +57,32 @@ export function Select<T extends Value>({
         }}
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${selectedLabel || emptyLabel}`}
-        style={[styles.box, { backgroundColor: colors.surface, borderColor: colors.border }]}
+        // Matches TextInput, so the two line up in a form.
+        className="min-h-[48px] flex-row items-center rounded-md border border-border bg-surface px-4 py-2"
       >
-        <ThemedText style={styles.boxText}>{selectedLabel}</ThemedText>
+        <ThemedText className="flex-1">{selectedLabel}</ThemedText>
         <ChevronDown size={20} color={colors.textMuted} />
       </Pressable>
 
       {/* onRequestClose is Android's back button. */}
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         {/* Lifts the list above the keyboard while searching. */}
-        <KeyboardAvoidingView behavior="padding" style={styles.overlay}>
+        <KeyboardAvoidingView behavior="padding" className="flex-1 justify-end">
           {/* The dimmed area above the list; tapping it closes the list. */}
           <Pressable
-            style={styles.backdrop}
+            className="absolute inset-0 bg-backdrop"
             onPress={() => setOpen(false)}
             accessibilityRole="button"
             accessibilityLabel="Close"
           />
           <View
-            style={[
-              styles.sheet,
-              search && styles.searchSheet,
-              { backgroundColor: colors.background, paddingBottom: insets.bottom },
-            ]}
+            // With search, a fixed height, so the sheet doesn't jump as the list gets shorter.
+            className={`overflow-hidden rounded-t-lg bg-background ${search ? 'h-[80%]' : 'max-h-[60%]'}`}
+            style={{ paddingBottom: insets.bottom }}
           >
-            <ThemedText style={styles.title}>{label}</ThemedText>
+            <ThemedText className="p-4 font-semibold">{label}</ThemedText>
             {search && (
-              <View style={styles.search}>
+              <View className="px-4 pb-4">
                 <TextInput
                   label="Type to filter"
                   value={query}
@@ -106,7 +97,7 @@ export function Select<T extends Value>({
               // Lets a row be picked on the first tap while the keyboard is open.
               keyboardShouldPersistTaps="handled"
               ListEmptyComponent={
-                <ThemedText variant="muted" style={styles.noMatches}>
+                <ThemedText variant="muted" className="p-4">
                   No matches
                 </ThemedText>
               }
@@ -122,7 +113,7 @@ export function Select<T extends Value>({
                     }}
                     accessibilityRole="button"
                     accessibilityState={{ selected }}
-                    style={[styles.row, { borderTopColor: colors.border }]}
+                    className="min-h-[48px] flex-row items-center justify-between border-t border-border px-4"
                   >
                     <ThemedText variant={item.value === null ? 'muted' : 'body'}>
                       {item.label}
@@ -138,39 +129,3 @@ export function Select<T extends Value>({
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  // The field and box match TextInput, so the two line up in a form.
-  field: { gap: spacing.xs },
-  box: {
-    minHeight: 48,
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-  },
-  boxText: { flex: 1 },
-  overlay: { flex: 1, justifyContent: 'flex-end' },
-  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0, 0, 0, 0.5)' },
-  sheet: {
-    maxHeight: '60%',
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    overflow: 'hidden',
-  },
-  // A fixed height, so the sheet doesn't jump as the list gets shorter.
-  searchSheet: { height: '80%', maxHeight: '80%' },
-  search: { paddingHorizontal: spacing.md, paddingBottom: spacing.md },
-  noMatches: { padding: spacing.md },
-  title: { fontWeight: '600', padding: spacing.md },
-  row: {
-    minHeight: 48,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.md,
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
-});

@@ -1,11 +1,10 @@
 import type { Tree } from '@starter/db';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { Select } from '@/components/Select';
 import { TextInput } from '@/components/TextInput';
-import { spacing } from '@/lib/theme';
 import type { TreeFields } from './treesDb';
 
 const firstYear = 1900;
@@ -34,8 +33,8 @@ export function TreesForm({
   const [notes, setNotes] = useState(tree?.notes ?? '');
 
   return (
-    <Screen style={styles.screen} scroll keyboardAvoiding>
-      <View style={styles.form}>
+    <Screen className="gap-4 p-4" scroll keyboardAvoiding>
+      <View className="gap-4">
         <TextInput label="Name" value={name} onChangeText={setName} autoFocus />
         <TextInput label="Species" value={species} onChangeText={setSpecies} />
         <Select
@@ -66,8 +65,3 @@ export function TreesForm({
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: { padding: spacing.md, gap: spacing.md },
-  form: { gap: spacing.md },
-});

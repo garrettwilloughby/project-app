@@ -1,3 +1,4 @@
+import '@/global.css';
 import { Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { DatabaseProvider } from '@/lib/database/DatabaseProvider';

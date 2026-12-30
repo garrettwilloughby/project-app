@@ -1,4 +1,5 @@
 const { getDefaultConfig } = require('expo/metro-config');
+const { withNativeWind } = require('nativewind/metro');
 
 /** @type {import('expo/metro-config').MetroConfig} */
 const config = getDefaultConfig(__dirname);
@@ -14,4 +15,5 @@ config.server.enhanceMiddleware = (middleware) => (req, res, next) => {
   middleware(req, res, next);
 };
 
-module.exports = config;
+// inlineRem: 16 makes sizes match the web, so `p-4` is 16px (NativeWind's default on phones is 14).
+module.exports = withNativeWind(config, { input: './src/global.css', inlineRem: 16 });

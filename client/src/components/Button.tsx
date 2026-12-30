@@ -1,5 +1,5 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
-import { fontSize, radius, spacing, useAppTheme } from '@/lib/theme';
+import { ActivityIndicator, Pressable, Text } from 'react-native';
+import { useAppTheme } from '@/lib/theme';
 
 type Props = {
   title: string;
@@ -14,7 +14,6 @@ type Props = {
 export function Button({ title, onPress, variant = 'primary', disabled, loading }: Props) {
   const { colors } = useAppTheme();
   const isPrimary = variant === 'primary';
-  const textColor = isPrimary ? colors.onPrimary : colors.primary;
   const inactive = disabled || loading;
 
   return (
@@ -24,32 +23,18 @@ export function Button({ title, onPress, variant = 'primary', disabled, loading 
       // Tells screen readers this is a button and whether it can be pressed.
       accessibilityRole="button"
       accessibilityState={{ disabled: inactive, busy: loading }}
-      // Pressable passes { pressed } so we can dim the button while a finger is on it.
-      style={({ pressed }) => [
-        styles.base,
-        isPrimary
-          ? { backgroundColor: colors.primary }
-          : { borderWidth: 1, borderColor: colors.primary },
-        (pressed || inactive) && styles.dimmed,
-      ]}
+      // min-h-[44px] is Apple's minimum comfortable tap size. `active:` applies while it's pressed.
+      className={`min-h-[44px] items-center justify-center rounded-md px-6 active:opacity-60 ${
+        isPrimary ? 'bg-primary' : 'border border-primary'
+      } ${inactive ? 'opacity-60' : ''}`}
     >
       {loading ? (
-        <ActivityIndicator color={textColor} />
+        <ActivityIndicator color={isPrimary ? colors.onPrimary : colors.primary} />
       ) : (
-        <Text style={[styles.text, { color: textColor }]}>{title}</Text>
+        <Text className={`text-md font-semibold ${isPrimary ? 'text-on-primary' : 'text-primary'}`}>
+          {title}
+        </Text>
       )}
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  base: {
-    minHeight: 44, // Apple's minimum comfortable tap size
-    paddingHorizontal: spacing.lg,
-    borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  text: { fontSize: fontSize.md, fontWeight: '600' },
-  dimmed: { opacity: 0.6 },
-});

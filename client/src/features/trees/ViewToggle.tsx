@@ -1,6 +1,6 @@
 import { LayoutGrid, List } from 'lucide-react-native';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { radius, useAppTheme } from '@/lib/theme';
+import { Pressable, View } from 'react-native';
+import { useAppTheme } from '@/lib/theme';
 
 export type TreesView = 'grid' | 'list';
 
@@ -15,7 +15,7 @@ type Props = { value: TreesView; onChange: (view: TreesView) => void };
 export function ViewToggle({ value, onChange }: Props) {
   const { colors } = useAppTheme();
   return (
-    <View style={[styles.group, { backgroundColor: colors.surface }]}>
+    <View className="flex-row rounded-md bg-surface">
       {options.map(({ value: option, label, Icon }) => {
         const selected = option === value;
         return (
@@ -25,7 +25,7 @@ export function ViewToggle({ value, onChange }: Props) {
             accessibilityRole="button"
             accessibilityLabel={label}
             accessibilityState={{ selected }}
-            style={[styles.option, selected && { backgroundColor: colors.accent }]}
+            className={`h-11 w-12 items-center justify-center rounded-md ${selected ? 'bg-accent' : ''}`}
           >
             <Icon size={20} color={selected ? colors.onAccent : colors.textMuted} />
           </Pressable>
@@ -34,14 +34,3 @@ export function ViewToggle({ value, onChange }: Props) {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  group: { flexDirection: 'row', borderRadius: radius.md },
-  option: {
-    width: 48,
-    height: 44,
-    borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});

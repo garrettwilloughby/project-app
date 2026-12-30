@@ -1,9 +1,8 @@
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
 // react-native's own SafeAreaView is deprecated (iOS-only); this one works on iOS, Android and web.
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
-import { spacing, useAppTheme } from '@/lib/theme';
 import { useBottomNavHeight } from '@/nav/BottomNav';
 
 type Props = {
@@ -25,7 +24,8 @@ type Props = {
   bottomNav?: boolean;
   /** For forms: shrinks the screen when the keyboard opens. Use with `scroll`, inside a navigator. */
   keyboardAvoiding?: boolean;
-  style?: ViewStyle;
+  /** Padding and gap classes for the content. Replaces the default rather than adding to it. */
+  className?: string;
 };
 
 /** The outer wrapper for every screen: themed background, safe areas, standard padding. */
@@ -36,33 +36,32 @@ export function Screen({
   scroll,
   bottomNav,
   keyboardAvoiding,
-  style,
+  className = 'gap-2 p-4',
 }: Props) {
-  const { colors } = useAppTheme();
   const navHeight = useBottomNavHeight();
 
-  const content: ViewStyle[] = [
-    styles.content,
-    ...(centered ? [styles.centered] : []),
-    ...(bottomNav ? [{ paddingBottom: navHeight + spacing.md }] : []),
-    ...(style ? [style] : []),
-  ];
+  const contentClass = `${className} ${centered ? 'items-center justify-center' : ''}`;
+  // A calculated size can't be a class, so it stays a style. 16 is the usual screen padding.
+  const contentStyle = bottomNav ? { paddingBottom: navHeight + 16 } : undefined;
 
   const body = scroll ? (
-    // flexGrow (not flex) lets short content still center, while long content can scroll.
+    // grow (not flex-1) lets short content still center, while long content can scroll.
     // "handled" lets a button work on the first tap; otherwise that tap only closes the keyboard.
     <ScrollView
-      contentContainerStyle={[styles.grow, ...content]}
+      contentContainerClassName={`grow ${contentClass}`}
+      contentContainerStyle={contentStyle}
       keyboardShouldPersistTaps="handled"
     >
       {children}
     </ScrollView>
   ) : (
-    <View style={[styles.fill, ...content]}>{children}</View>
+    <View className={`flex-1 ${contentClass}`} style={contentStyle}>
+      {children}
+    </View>
   );
 
   return (
-    <SafeAreaView edges={edges} style={[styles.fill, { backgroundColor: colors.background }]}>
+    <SafeAreaView edges={edges} className="flex-1 bg-background">
       {keyboardAvoiding ? <KeyboardSpace>{body}</KeyboardSpace> : body}
     </SafeAreaView>
   );
@@ -76,16 +75,9 @@ function KeyboardSpace({ children }: { children: ReactNode }) {
       behavior="padding"
       // The header pushes this view down, so its height has to be counted too.
       keyboardVerticalOffset={useHeaderHeight()}
-      style={styles.fill}
+      className="flex-1"
     >
       {children}
     </KeyboardAvoidingView>
   );
 }
-
-const styles = StyleSheet.create({
-  fill: { flex: 1 },
-  grow: { flexGrow: 1 },
-  content: { padding: spacing.md, gap: spacing.sm },
-  centered: { alignItems: 'center', justifyContent: 'center' },
-});
